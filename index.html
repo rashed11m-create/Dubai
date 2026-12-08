@@ -1,0 +1,142 @@
+from pathlib import Path
+
+content = r'''-- UAE Life Simulator | Downtown Dubai Blockout
+-- Roblox Studio: paste this entire script into View > Command Bar, then press Enter.
+-- This creates a simple, editable first-draft map blockout. It is not a 1:1 recreation.
+
+local Workspace = game:GetService("Workspace")
+
+local old = Workspace:FindFirstChild("UAE_Life_Downtown_Blockout")
+if old then
+    old:Destroy()
+end
+
+local map = Instance.new("Folder")
+map.Name = "UAE_Life_Downtown_Blockout"
+map.Parent = Workspace
+
+local function part(name, size, position, color, material, parent)
+    local p = Instance.new("Part")
+    p.Name = name
+    p.Size = size
+    p.Position = position
+    p.Anchored = true
+    p.TopSurface = Enum.SurfaceType.Smooth
+    p.BottomSurface = Enum.SurfaceType.Smooth
+    p.Color = color
+    p.Material = material or Enum.Material.Concrete
+    p.Parent = parent or map
+    return p
+end
+
+-- Ground and main roads
+part("City Ground", Vector3.new(900, 2, 900), Vector3.new(0, -1, 0),
+    Color3.fromRGB(190, 181, 160), Enum.Material.Sand)
+
+part("Main Boulevard", Vector3.new(900, 1, 54), Vector3.new(0, 0.1, 0),
+    Color3.fromRGB(45, 45, 48), Enum.Material.Asphalt)
+
+part("Cross Street", Vector3.new(54, 1, 900), Vector3.new(0, 0.12, 0),
+    Color3.fromRGB(45, 45, 48), Enum.Material.Asphalt)
+
+-- Road lane markings
+for x = -420, 420, 42 do
+    part("Boulevard Lane Marking", Vector3.new(18, 0.15, 1), Vector3.new(x, 0.72, 0),
+        Color3.fromRGB(245, 245, 235), Enum.Material.SmoothPlastic)
+end
+for z = -420, 420, 42 do
+    part("Cross Street Lane Marking", Vector3.new(1, 0.15, 18), Vector3.new(0, 0.74, z),
+        Color3.fromRGB(245, 245, 235), Enum.Material.SmoothPlastic)
+end
+
+-- Sidewalks along the two main roads
+for _, x in ipairs({-34, 34}) do
+    part("Boulevard Sidewalk", Vector3.new(900, 1, 10), Vector3.new(0, 0.6, x),
+        Color3.fromRGB(160, 157, 148), Enum.Material.Concrete)
+end
+for _, z in ipairs({-34, 34}) do
+    part("Cross Street Sidewalk", Vector3.new(10, 1, 900), Vector3.new(z, 0.6, 0),
+        Color3.fromRGB(160, 157, 148), Enum.Material.Concrete)
+end
+
+-- Burj Khalifa-inspired recognizable stepped silhouette (stylized and scaled down)
+local towerBase = Vector3.new(-145, 0, -145)
+local function towerLevel(name, size, y, color)
+    part(name, size, towerBase + Vector3.new(0, y, 0), color, Enum.Material.Glass)
+end
+
+towerLevel("Burj Khalifa Lower Tier", Vector3.new(76, 90, 76), 45, Color3.fromRGB(125, 166, 181))
+towerLevel("Burj Khalifa Middle Tier", Vector3.new(54, 100, 54), 140, Color3.fromRGB(145, 184, 195))
+towerLevel("Burj Khalifa Upper Tier", Vector3.new(32, 110, 32), 245, Color3.fromRGB(164, 197, 205))
+towerLevel("Burj Khalifa Spire Base", Vector3.new(12, 90, 12), 345, Color3.fromRGB(178, 205, 211))
+part("Burj Khalifa Spire", Vector3.new(3, 75, 3), towerBase + Vector3.new(0, 427, 0),
+    Color3.fromRGB(190, 210, 215), Enum.Material.Metal)
+
+-- Dubai Mall-inspired low-rise mass
+part("Dubai Mall Main Building", Vector3.new(190, 28, 120), Vector3.new(160, 14, -150),
+    Color3.fromRGB(190, 185, 174), Enum.Material.Concrete)
+part("Dubai Mall Roof", Vector3.new(194, 4, 124), Vector3.new(160, 30, -150),
+    Color3.fromRGB(110, 110, 108), Enum.Material.Metal)
+
+-- Fountain pool and simple animated fountain jets
+part("Dubai Fountain Pool", Vector3.new(190, 2, 48), Vector3.new(15, 1, -245),
+    Color3.fromRGB(54, 111, 145), Enum.Material.Glass)
+
+for i = -4, 4 do
+    local jet = part("Fountain Jet " .. tostring(i + 5), Vector3.new(2, 18, 2),
+        Vector3.new(i * 18, 10, -245), Color3.fromRGB(115, 190, 220), Enum.Material.Neon)
+    jet.Transparency = 0.25
+end
+
+-- Surrounding residential / commercial towers
+local buildings = {
+    {Vector3.new(90, 110, 70), Vector3.new(300, 55, -80)},
+    {Vector3.new(75, 150, 65), Vector3.new(360, 75, 30)},
+    {Vector3.new(80, 95, 75), Vector3.new(280, 47, 145)},
+    {Vector3.new(65, 130, 65), Vector3.new(-300, 65, 90)},
+    {Vector3.new(95, 85, 70), Vector3.new(-350, 42, -70)},
+    {Vector3.new(70, 170, 70), Vector3.new(120, 85, 260)},
+    {Vector3.new(85, 120, 75), Vector3.new(-160, 60, 300)},
+    {Vector3.new(100, 100, 80), Vector3.new(330, 50, 300)},
+}
+
+for i, data in ipairs(buildings) do
+    local size, pos = data[1], data[2]
+    local b = part("Downtown Tower " .. i, size, pos,
+        Color3.fromRGB(115 + (i % 3) * 12, 150 + (i % 2) * 10, 165 + (i % 3) * 8),
+        Enum.Material.Glass)
+    b.Transparency = 0.12
+end
+
+-- Parking lot with marked bays (simple blockout)
+part("Public Parking Lot", Vector3.new(150, 1, 90), Vector3.new(260, 0.7, -300),
+    Color3.fromRGB(65, 65, 65), Enum.Material.Asphalt)
+
+for i = 0, 9 do
+    part("Parking Bay Line", Vector3.new(1, 0.2, 18), Vector3.new(195 + i * 14, 1.35, -300),
+        Color3.fromRGB(240, 240, 230), Enum.Material.SmoothPlastic)
+end
+
+-- Decorative street lights
+for x = -360, 360, 120 do
+    local pole = part("Street Light Pole", Vector3.new(2, 18, 2), Vector3.new(x, 9, 42),
+        Color3.fromRGB(55, 55, 58), Enum.Material.Metal)
+    local lamp = part("Street Light", Vector3.new(8, 2, 4), Vector3.new(x + 3, 18, 42),
+        Color3.fromRGB(255, 235, 180), Enum.Material.Neon)
+end
+
+-- Spawn point near the boulevard
+local spawn = Instance.new("SpawnLocation")
+spawn.Name = "Downtown Player Spawn"
+spawn.Size = Vector3.new(12, 1, 12)
+spawn.Position = Vector3.new(65, 2, 65)
+spawn.Anchored = true
+spawn.Neutral = true
+spawn.Color = Color3.fromRGB(35, 145, 110)
+spawn.Parent = map
+
+print("UAE Life Simulator Downtown blockout created. Select Workspace > UAE_Life_Downtown_Blockout to edit it.")
+'''
+path = Path("/mnt/data/UAE_Life_Simulator_Downtown_Blockout.lua")
+path.write_text(content, encoding="utf-8")
+print(f"Created: {path}")
